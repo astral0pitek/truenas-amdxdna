@@ -33,22 +33,9 @@ if [[ -n "${xrt_sha}" ]]; then
   xrt_cmake=$(curl -fsSL "https://raw.githubusercontent.com/Xilinx/XRT/${xrt_sha}/src/CMake/settings.cmake" 2>/dev/null | head -100)
 
   # Primary: grep for quoted value  →  set(XRT_VERSION_MAJOR "2")
-  xrt_major=$(echo "${xrt_cmake}" | grep 'XRT_VERSION_MAJOR' \
-    | grep -oP '"[0-9]+"' | tr -d '"' | head -1 || true)
-  xrt_minor=$(echo "${xrt_cmake}" | grep 'XRT_VERSION_MINOR' \
-    | grep -oP '"[0-9]+"' | tr -d '"' | head -1 || true)
-  xrt_patch=$(echo "${xrt_cmake}" | grep 'XRT_VERSION_PATCH' \
-    | grep -oP '"[0-9]+"' | tr -d '"' | head -1 || true)
-
-  # Fallback: awk extracts the first small integer on the matching line
-  if [[ -z "${xrt_major}" ]]; then
-    xrt_major=$(echo "${xrt_cmake}" | awk '/XRT_VERSION_MAJOR/ \
-      {for(i=1;i<=NF;i++) if($i~/^[0-9]+$/ && $i+0<10000){print $i; exit}}' | head -1)
-    xrt_minor=$(echo "${xrt_cmake}" | awk '/XRT_VERSION_MINOR/ \
-      {for(i=1;i<=NF;i++) if($i~/^[0-9]+$/ && $i+0<10000){print $i; exit}}' | head -1)
-    xrt_patch=$(echo "${xrt_cmake}" | awk '/XRT_VERSION_PATCH/ \
-      {for(i=1;i<=NF;i++) if($i~/^[0-9]+$/ && $i+0<10000){print $i; exit}}' | head -1)
-  fi
+  xrt_major=$(echo "${xrt_cmake}" | grep -oP '^\s*set\s*\(\s*XRT_VERSION_MAJOR\s+"?\K[0-9]+' | head -1 || true)
+  xrt_minor=$(echo "${xrt_cmake}" | grep -oP '^\s*set\s*\(\s*XRT_VERSION_MINOR\s+"?\K[0-9]+' | head -1 || true)
+  xrt_patch=$(echo "${xrt_cmake}" | grep -oP '^\s*set\s*\(\s*XRT_VERSION_PATCH\s+"?\K[0-9]+' | head -1 || true)
 
   xrt_version="${xrt_major:-0}.${xrt_minor:-0}.${xrt_patch:-0}"
 else
