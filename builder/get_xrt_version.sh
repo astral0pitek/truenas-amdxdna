@@ -31,8 +31,8 @@ fi
 
 if [[ -n "${xrt_sha}" ]]; then
   xrt_cmake=$(curl -fsSL \
-    "https://raw.githubusercontent.com/Xilinx/XRT/${xrt_sha}/CMakeLists.txt" \
-    2>/dev/null | head -30)
+    "https://raw.githubusercontent.com/Xilinx/XRT/${xrt_sha}/src/CMake/settings.cmake" \
+    2>/dev/null | head -100)
 
   # Primary: grep for quoted value  →  set(XRT_VERSION_MAJOR "2")
   xrt_major=$(echo "${xrt_cmake}" | grep 'XRT_VERSION_MAJOR' \
