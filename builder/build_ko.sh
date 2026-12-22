@@ -38,6 +38,19 @@ xdna_modver=$(sed -nE 's/^XDNA_DRIVER_VERSION[[:space:]]*\?=[[:space:]]*([^[:spa
 [[ -n "${xdna_modver}" ]] || { echo "ERROR: could not extract XDNA_DRIVER_VERSION from ${makefile}" >&2; exit 1; }
 echo "Driver version: ${xdna_modver} (kernel: ${KERNEL_VERSION})"
 
+# Workaround: configure_kernel.sh probe for pages_use_count can false-negative
+# (probe misses linux/refcount.h). If the target kernel uses refcount_t for
+# pages_use_count, force the matching branch in amdxdna_gem.c.
+cfg="${DRIVER_SRC}/config_kernel.h"
+if ! grep -q '^#define HAVE_6_16_shmem_pages_use_count_refcnt' "${cfg}" 2>/dev/null; then
+  if grep -qE 'refcount_t[[:space:]]+pages_use_count' \
+       "${KERNEL_SRC}/include/drm/drm_gem_shmem_helper.h" 2>/dev/null; then
+    printf '\n#ifndef HAVE_6_16_shmem_pages_use_count_refcnt\n#define HAVE_6_16_shmem_pages_use_count_refcnt 1\n#endif\n' >> "${cfg}"
+    echo "Patched config_kernel.h: HAVE_6_16_shmem_pages_use_count_refcnt=1"
+  fi
+fi
+
+
 # Build the out-of-tree kernel module.
 KBUILD_MODPOST_WARN=1 make -C "${KERNEL_SRC}" \
   M="${DRIVER_SRC}" \
