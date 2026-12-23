@@ -36,7 +36,7 @@ rocm_ver=$(echo "${raw_file}" | sed 's/^rocm-tools-//; s/\.raw$//')
 cp "${raw}" work/bundle/rocm-tools.raw
 
 {
-  printf 'ROCM_VERSION=%s\n'   "${rocm_ver}"
+  printf 'ROCM_VERSION=%s\n'   "${ROCM_VERSION}"
   printf 'XRT_VERSION=%s\n'    "${XRT_VERSION}"
   printf 'BUILD_RUN_ID=%s\n'   "${BUILD_RUN_ID}"
   printf 'BUILD_SHA=%s\n'      "${BUILD_SHA}"
