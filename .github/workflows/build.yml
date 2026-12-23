@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '0 3 * * *'   # 03:00 UTC daily — nightly builds
+#  schedule:
+#    - cron: '0 3 * * *'   # 03:00 UTC daily — nightly builds
   workflow_dispatch:
     inputs:
       single_version:
-        description: "Build only this TrueNAS tag/branch (e.g. TS-26.0.0-BETA.1). Leave blank for all."
+        description: "Build only this TrueNAS tag/branch (e.g. TS-27.0.1). Leave blank for all."
         required: false
         default: ""
       include_nightly:
