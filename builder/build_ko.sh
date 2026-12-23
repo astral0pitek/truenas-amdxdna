@@ -38,6 +38,32 @@ xdna_modver=$(sed -nE 's/^XDNA_DRIVER_VERSION[[:space:]]*\?=[[:space:]]*([^[:spa
 [[ -n "${xdna_modver}" ]] || { echo "ERROR: could not extract XDNA_DRIVER_VERSION from ${makefile}" >&2; exit 1; }
 echo "Driver version: ${xdna_modver} (kernel: ${KERNEL_VERSION})"
 
+# Fix: amdxdna_sva_fini must be called before mmdrop(client->mm).
+# When FLM terminates dirty (SIGKILL / container stop), mm_users has already
+# reached zero by the time DRM close runs; mmdrop then drops mm_count to zero
+# and frees mm_struct, so the subsequent iommu_sva_unbind_device call traverses
+# freed mm IOMMU SVA list entries, triggering a general protection fault.
+# Swapping the two calls keeps the mm alive across the SVA unbind.
+drm_c="${DRIVER_SRC}/amdxdna_drm.c"
+[[ -f "${drm_c}" ]] || { echo "ERROR: ${drm_c} not found" >&2; exit 1; }
+# Keep mm alive across SVA unbind (dirty FLM/container exit can race mm teardown).
+awk '
+  /^static void amdxdna_client_cleanup\(/ { in_fn = 1 }
+  in_fn && /^\}/ { in_fn = 0 }
+  in_fn && /^[[:space:]]+mmdrop\(client->mm\);/ {
+    hold = $0; getline nxt
+    if (nxt ~ /^[[:space:]]+amdxdna_sva_fini\(client\);/) {
+      print nxt; print hold; next
+    }
+    print hold
+    $0 = nxt
+  }
+  { print }
+' "${drm_c}" > "${drm_c}.tmp" && mv "${drm_c}.tmp" "${drm_c}"
+grep -q 'amdxdna_sva_fini(client)' "${drm_c}" \
+  || { echo "ERROR: SVA ordering patch was not applied to ${drm_c}" >&2; exit 1; }
+echo "Applied amdxdna_client_cleanup SVA-before-mmdrop fix"
+
 # Workaround: configure_kernel.sh probe for pages_use_count can false-negative
 # (probe misses linux/refcount.h). If the target kernel uses refcount_t for
 # pages_use_count, force the matching branch in amdxdna_gem.c.
