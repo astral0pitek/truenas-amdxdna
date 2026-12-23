@@ -347,7 +347,7 @@ jobs:
             amdxdna-*.raw
             module_version.txt
             xrt_version.txt
-          key: amdxdna-raw-${{ github.run_id }}-TS-26.0.0-BETA.1-production
+          key: amdxdna-raw-${{ github.run_id }}-TS-27.0.1-production
           fail-on-cache-miss: true
 
       - uses: actions/cache/restore@v5
@@ -356,7 +356,7 @@ jobs:
             amdxdna-*.raw
             module_version.txt
             xrt_version.txt
-          key: amdxdna-raw-${{ github.run_id }}-TS-26.0.0-BETA.1-debug
+          key: amdxdna-raw-${{ github.run_id }}-TS-27.0.1-debug
           fail-on-cache-miss: true
 
       - uses: actions/cache/restore@v5
