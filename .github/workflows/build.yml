@@ -98,7 +98,7 @@ jobs:
   build-rocm-tools:
     runs-on: ubuntu-24.04
     outputs:
-      rocm_version: ${{ steps.ver.outputs.rocm_version }}
+      rocm_version: ${{ steps.actual_ver.outputs.rocm_version }}
       xrt_version:  ${{ steps.ver.outputs.xrt_version }}
       cache_key:    ${{ steps.ver.outputs.cache_key }}
     steps:
@@ -162,6 +162,13 @@ jobs:
         with:
           path: rocm-tools/out/rocm-tools-*.raw
           key: ${{ steps.ver.outputs.cache_key }}
+
+      - name: Read rocm-tools version
+        id: actual_ver
+        run: |
+          raw=$(ls rocm-tools/out/rocm-tools-*.raw | head -1)
+          ver=$(basename "$raw" .raw | sed 's/^rocm-tools-//')
+          echo "rocm_version=${ver}" >> "$GITHUB_OUTPUT"
 
   # ---------------------------------------------------------------------------
   # Job 4: prepare-headers
