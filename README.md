@@ -1,3 +1,24 @@
+# Fork of [fonix232/truenas-amdxdna](https://github.com/fonix232/truenas-amdxdna) by astral0pitek and neural network "Big Pickle" from OpenCode
+
+The upstream repository is archived (read-only). This fork keeps the project alive and updates the CI build pipeline for newer TrueNAS releases.
+
+> **Disclaimer:** This fork has never been tested! Use at your own risk and verify on a test machine first. If you ever test this, please let me know whether it was successful or not, and confirm that nothing broke and that everything is running truly stably on the TrueNAS system.
+
+## Changes compared to upstream
+
+### `builder/build_ko.sh` — kernel module build
+- **SVA teardown fix retargeted:** the existing ordering fix (`amdxdna_sva_fini(client)` before `mmdrop(client->mm)` in `amdxdna_client_cleanup()`, which prevents a GPF when `iommu_sva_unbind_device()` walks an already-freed `mm_struct` on dirty FLM/container exit) now patches `amdxdna_drm.c` instead of `amdxdna_pci_drv.c`, matching the newer `amd/xdna-driver` source layout. An explicit file-existence check and a post-patch verification were added.
+- **Driver version detection:** version is now read from `XDNA_DRIVER_VERSION` in the driver `Makefile` instead of parsing `AMDXDNA_DRIVER_MAJOR` / `AMDXDNA_DRIVER_MINOR` defines from `amdxdna_pci_drv.c`.
+- **Kernel config probe workaround:** `configure_kernel.sh` can false-negative when probing `pages_use_count` (the probe misses `linux/refcount.h`). If the target kernel's `drm_gem_shmem_helper.h` uses `refcount_t pages_use_count`, the script forces the corresponding `HAVE_*_shmem_pages_use_count_refcnt` define in `config_kernel.h`.
+
+### `.github/workflows/build.yml` — CI pipeline
+- **Fixed `rocm_version` job output:** the `build-rocm-tools` job previously exposed `steps.ver.outputs.rocm_version`, which that step never produced. A new `Read rocm-tools version` step derives the version from the built `rocm-tools-*.raw` filename and exposes it as `steps.actual_ver.outputs.rocm_version`.
+
+### `builder/get_xrt_version.sh` — XRT version detection
+- Reads version defines from `src/CMake/settings.cmake` instead of the top-level `CMakeLists.txt` (where XRT no longer defines them).
+- Simplified parsing with a direct regex match for `set(XRT_VERSION_MAJOR|MINOR|PATCH ...)` and removed the old `awk` fallback.
+
+___
 # truenas-amdxdna
 
 Automated CI pipeline that produces a single self-extracting `.run` installer
