@@ -1,9 +1,9 @@
 name: Build amdxdna sysext
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+#  push:
+#    branches: [main]
+#  pull_request:
 #  schedule:
 #    - cron: '0 3 * * *'   # 03:00 UTC daily — nightly builds
   workflow_dispatch:
