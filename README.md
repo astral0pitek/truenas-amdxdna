@@ -2,7 +2,7 @@
 
 The upstream repository is archived (read-only). This fork keeps the project alive and updates the CI build pipeline for newer TrueNAS releases.
 
-> **Disclaimer:** This fork has never been tested! Use at your own risk and verify on a test machine first. If you ever test this, please let me know whether it was successful or not, and confirm that nothing broke and that everything is running truly stably on the TrueNAS system.
+> **Disclaimer:** This fork has never been tested! Use at your own risk and verify on a test machine first. If you do test it, please report back whether it worked, whether anything broke, and whether everything runs stably on your TrueNAS system.
 
 ## Changes compared to upstream
 
